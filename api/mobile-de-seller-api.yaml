@@ -1,0 +1,3048 @@
+openapi: 3.0.3
+info:
+  title: mobile.de Seller API
+  description: |
+    High-fidelity mock specification for mobile.de Seller API.
+    Based on the official OpenAPI (https://services.mobile.de/seller-api/openapi.json)
+    with corrected field names, added enums, and comprehensive Microcks examples.
+
+    Improvements over the official spec:
+    - Correct field names matching real API responses (exteriorColor, firstRegistration, driveType)
+    - Enums for all categorical fields (fuel, gearbox, condition, color, category, etc.)
+    - Boolean feature flags (abs, esp, navigationSystem, etc.)
+    - Full WLTP consumption/emission structure (city/suburban/rural/highway/combined)
+    - All ~50 endpoints covered including quality-check, ratings, auto-panorama, direct-offer
+    - Separate AdRequest schema for create/update operations
+    - Realistic mock data with Microcks dynamic templates
+  version: 1.0.0
+  contact:
+    name: mobile.de API Support
+    url: https://services.mobile.de/docs/seller-api.html
+
+servers:
+  - url: http://localhost:8585/rest/mobile.de+Seller+API/1.0.0
+    description: Microcks mock server
+  - url: https://services.mobile.de/seller-api
+    description: Production
+  - url: https://services.sandbox.mobile.de/seller-api
+    description: Sandbox
+
+security:
+  - basicAuth: []
+
+tags:
+  - name: Sellers
+    description: Управление продавцами
+  - name: Ads
+    description: CRUD объявлений
+  - name: Images
+    description: Загрузка и управление изображениями
+  - name: AutoPanorama
+    description: 360° панорамные фото (интерьер/экстерьер)
+  - name: Statistics
+    description: Статистика и рейтинг цен
+  - name: Leasing
+    description: Лизинговые предложения
+  - name: DirectOffer
+    description: Прямые предложения
+  - name: QualityCheck
+    description: Проверка качества объявлений
+  - name: Ratings
+    description: Рейтинг продавца
+  - name: Contacts
+    description: Индивидуальные контакты
+  - name: Locations
+    description: Мультилокации
+  - name: Account
+    description: Self-upload аккаунт и battery certificate
+
+paths:
+  # ── Sellers ──────────────────────────────────────────────
+  /sellers:
+    get:
+      tags: [Sellers]
+      summary: Список продавцов
+      operationId: getSellers
+      responses:
+        '200':
+          description: Список продавцов
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/SellerList'
+              examples:
+                default:
+                  $ref: '#/components/examples/SellersList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Sellers]
+      summary: Получить продавца
+      operationId: getSellerById
+      responses:
+        '200':
+          description: Детали продавца
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Seller'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/SellerDealer'
+                private_1:
+                  $ref: '#/components/examples/SellerPrivate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /sellers/{sellerId}/feature-settings:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Sellers]
+      summary: Настройки фич продавца
+      operationId: getSellerFeatureSettings
+      responses:
+        '200':
+          description: Feature settings
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/FeatureSettings'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/FeatureSettingsExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/multi-locations:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Locations]
+      summary: Мультилокации продавца
+      operationId: getSellerMultiLocations
+      responses:
+        '200':
+          description: Список локаций
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MultiLocation'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/MultiLocationsExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Individual Contacts ──────────────────────────────────
+  /sellers/{sellerId}/individual-contacts:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Contacts]
+      summary: Список контактов
+      operationId: getIndividualContacts
+      responses:
+        '200':
+          description: Список контактов
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IndividualContact'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/ContactsList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Contacts]
+      summary: Создать контакт
+      operationId: createIndividualContact
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              $ref: '#/components/schemas/IndividualContact'
+      responses:
+        '201':
+          description: Контакт создан
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/IndividualContact'
+              examples:
+                default:
+                  $ref: '#/components/examples/ContactCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/individual-contacts/{contactId}:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - name: contactId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      tags: [Contacts]
+      summary: Обновить контакт
+      operationId: updateIndividualContact
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              $ref: '#/components/schemas/IndividualContact'
+      responses:
+        '200':
+          description: Контакт обновлён
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/IndividualContact'
+              examples:
+                default:
+                  $ref: '#/components/examples/ContactCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Contacts]
+      summary: Удалить контакт
+      operationId: deleteIndividualContact
+      responses:
+        '204':
+          description: Контакт удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Ads ──────────────────────────────────────────────────
+  /sellers/{sellerId}/ads:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Ads]
+      summary: Список объявлений
+      operationId: getSellersAds
+      responses:
+        '200':
+          description: Список объявлений
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Ads'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/AdsList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Ads]
+      summary: Создать объявление
+      operationId: createAd
+      parameters:
+        - name: X-Mobile-Insertion-Request-Id
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          description: Идемпотентный ключ (UUID)
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              $ref: '#/components/schemas/AdRequest'
+            examples:
+              dealer_1:
+                $ref: '#/components/examples/AdRequestExample'
+      responses:
+        '201':
+          description: Объявление создано
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URL созданного объявления
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Ad'
+              examples:
+                dealer_1:
+                  summary: Созданное объявление
+                  value: |-
+                    {
+                      "mobileAdId": "{{ randomInt(100000, 999999) }}",
+                      "mobileSellerId": "12345",
+                      "vehicleClass": "{{ request.body/vehicleClass }}",
+                      "category": "{{ request.body/category }}",
+                      "make": "{{ request.body/make }}",
+                      "model": "{{ request.body/model }}",
+                      "condition": "{{ request.body/condition }}",
+                      "fuel": "{{ request.body/fuel }}",
+                      "gearbox": "{{ request.body/gearbox }}",
+                      "mileage": {{ request.body/mileage }},
+                      "power": {{ request.body/power }},
+                      "exteriorColor": "{{ request.body/exteriorColor }}",
+                      "firstRegistration": "{{ request.body/firstRegistration }}",
+                      "price": {
+                        "consumerPriceGross": "{{ request.body/price }}",
+                        "currency": "EUR",
+                        "type": "FIXED"
+                      },
+                      "creationDate": "{{ now() }}",
+                      "modificationDate": "{{ now() }}"
+                    }
+        '303':
+          description: Объявление уже существует (idempotent retry)
+          headers:
+            Location:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/{adId}:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [Ads]
+      summary: Получить объявление
+      operationId: getAdById
+      responses:
+        '200':
+          description: Детали объявления
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Ad'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/AdBmw'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Ads]
+      summary: Обновить объявление (полная замена)
+      operationId: updateAd
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              $ref: '#/components/schemas/AdRequest'
+            examples:
+              dealer_1:
+                $ref: '#/components/examples/AdRequestExample'
+      responses:
+        '200':
+          description: Объявление обновлено
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Ad'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/AdBmw'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Ads]
+      summary: Удалить объявление
+      operationId: deleteAd
+      responses:
+        '204':
+          description: Объявление удалено
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/{adId}/vehicle-attribute/renewal-date:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    post:
+      tags: [Ads]
+      summary: Продлить объявление
+      description: Установить дату обновления объявления
+      operationId: renewAd
+      responses:
+        '201':
+          description: Объявление продлено
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                type: object
+                properties:
+                  renewalDate:
+                    type: string
+                    format: date-time
+              examples:
+                default:
+                  summary: Дата обновления
+                  value: |-
+                    {
+                      "renewalDate": "{{ now() }}"
+                    }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Images ───────────────────────────────────────────────
+  /images:
+    post:
+      tags: [Images]
+      summary: Глобальная загрузка изображения
+      operationId: uploadImage
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Изображение загружено
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Image'
+              examples:
+                default:
+                  $ref: '#/components/examples/ImageUploaded'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/{adId}/images:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [Images]
+      summary: Список изображений объявления
+      operationId: getAdImages
+      responses:
+        '200':
+          description: Список изображений
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Images'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/ImagesList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Images]
+      summary: Обновить изображения
+      operationId: updateAdImages
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              $ref: '#/components/schemas/Images'
+      responses:
+        '200':
+          description: Изображения обновлены
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Images'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/ImagesList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Images]
+      summary: Загрузить изображение
+      operationId: uploadAdImage
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Изображение загружено
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Image'
+              examples:
+                default:
+                  $ref: '#/components/examples/ImageUploaded'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Images]
+      summary: Удалить все изображения
+      operationId: deleteAdImages
+      responses:
+        '204':
+          description: Все изображения удалены
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Auto Panorama ────────────────────────────────────────
+  /sellers/{sellerId}/ads/{adId}/auto-panorama/interior-image:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    post:
+      tags: [AutoPanorama]
+      summary: Загрузить панораму интерьера
+      operationId: uploadInteriorPanorama
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Панорама загружена
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/AutoPanoramaImage'
+              examples:
+                default:
+                  $ref: '#/components/examples/PanoramaUploaded'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/{adId}/auto-panorama/interior:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [AutoPanorama]
+      summary: Получить панораму интерьера
+      operationId: getInteriorPanorama
+      responses:
+        '200':
+          description: Панорама интерьера
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/AutoPanoramaImage'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/PanoramaUploaded'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [AutoPanorama]
+      summary: Обновить панораму интерьера
+      operationId: updateInteriorPanorama
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '204':
+          description: Панорама обновлена
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [AutoPanorama]
+      summary: Удалить панораму интерьера
+      operationId: deleteInteriorPanorama
+      responses:
+        '204':
+          description: Панорама удалена
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/{adId}/auto-panorama/exterior-image:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    post:
+      tags: [AutoPanorama]
+      summary: Загрузить панораму экстерьера
+      operationId: uploadExteriorPanorama
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Панорама загружена
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/AutoPanoramaImage'
+              examples:
+                default:
+                  $ref: '#/components/examples/PanoramaExteriorUploaded'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/{adId}/auto-panorama/exterior:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [AutoPanorama]
+      summary: Получить панораму экстерьера
+      operationId: getExteriorPanorama
+      responses:
+        '200':
+          description: Панорама экстерьера
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/AutoPanoramaImage'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/PanoramaExteriorUploaded'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [AutoPanorama]
+      summary: Обновить панораму экстерьера
+      operationId: updateExteriorPanorama
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '204':
+          description: Панорама обновлена
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [AutoPanorama]
+      summary: Удалить панораму экстерьера
+      operationId: deleteExteriorPanorama
+      responses:
+        '204':
+          description: Панорама удалена
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Price Rating ─────────────────────────────────────────
+  /sellers/{sellerId}/ads/{adId}/price-rating:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [Statistics]
+      summary: Ценовой рейтинг объявления
+      operationId: getPriceRating
+      responses:
+        '200':
+          description: Ценовой рейтинг
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/PriceRating'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/PriceRatingGood'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/price-rating:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    post:
+      tags: [Statistics]
+      summary: Превью ценового рейтинга
+      description: Рассчитать рейтинг без публикации объявления
+      operationId: previewPriceRating
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              type: object
+              properties:
+                vehicleClass:
+                  type: string
+                category:
+                  type: string
+                make:
+                  type: string
+                model:
+                  type: string
+                fuel:
+                  type: string
+                gearbox:
+                  type: string
+                price:
+                  type: string
+                mileage:
+                  type: integer
+                firstRegistration:
+                  type: string
+      responses:
+        '201':
+          description: Превью рейтинга
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/PriceRating'
+              examples:
+                default:
+                  $ref: '#/components/examples/PriceRatingGood'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Statistics ───────────────────────────────────────────
+  /sellers/{sellerId}/ads/{adId}/statistic:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [Statistics]
+      summary: Статистика объявления
+      operationId: getAdStatistic
+      responses:
+        '200':
+          description: Статистика
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Statistic'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/StatisticExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Quality Check ────────────────────────────────────────
+  /sellers/{sellerId}/ads/quality-check:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - name: adIds
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Фильтр по adId через запятую
+    get:
+      tags: [QualityCheck]
+      summary: Качество объявлений (список)
+      operationId: getAdsQualityCheck
+      responses:
+        '200':
+          description: Качество объявлений
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QualityCheck'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/QualityCheckList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/{adId}/quality-check:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [QualityCheck]
+      summary: Качество объявления
+      operationId: getAdQualityCheck
+      responses:
+        '200':
+          description: Детали качества
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/QualityCheck'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/QualityCheckExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/ads/{adId}/quality-check/dealer-feedback/images:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    post:
+      tags: [QualityCheck]
+      summary: Фидбек по качеству фото
+      operationId: submitImageQualityFeedback
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              type: object
+              properties:
+                imageHashes:
+                  type: array
+                  items:
+                    type: string
+                feedback:
+                  type: string
+      responses:
+        '204':
+          description: Фидбек принят
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Leasing ──────────────────────────────────────────────
+  /sellers/{sellerId}/ads/{adId}/leasing:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [Leasing]
+      summary: Получить лизинг
+      operationId: getLeasing
+      responses:
+        '200':
+          description: Лизинговые условия
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Leasing'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/LeasingExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Leasing]
+      summary: Обновить лизинг
+      operationId: updateLeasing
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              $ref: '#/components/schemas/Leasing'
+            examples:
+              dealer_1:
+                $ref: '#/components/examples/LeasingExample'
+      responses:
+        '200':
+          description: Лизинг обновлён
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Leasing'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/LeasingExample'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Leasing]
+      summary: Удалить лизинг
+      operationId: deleteLeasing
+      responses:
+        '204':
+          description: Лизинг удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Direct Offer ─────────────────────────────────────────
+  /sellers/{sellerId}/ads/{adId}/direct-offer:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [DirectOffer]
+      summary: Получить прямое предложение
+      operationId: getDirectOffer
+      responses:
+        '200':
+          description: Прямое предложение
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/DirectOffer'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/DirectOfferExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [DirectOffer]
+      summary: Создать/обновить прямое предложение
+      operationId: updateDirectOffer
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              $ref: '#/components/schemas/DirectOffer'
+            examples:
+              dealer_1:
+                $ref: '#/components/examples/DirectOfferExample'
+      responses:
+        '200':
+          description: Предложение обновлено
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/DirectOffer'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/DirectOfferExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Battery Health ───────────────────────────────────────
+  /sellers/{sellerId}/battery-health-certificate:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    post:
+      tags: [Account]
+      summary: Загрузить сертификат батареи
+      operationId: uploadBatteryHealthCertificate
+      requestBody:
+        required: true
+        content:
+          application/pdf:
+            schema:
+              type: string
+              format: binary
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Сертификат загружен
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                type: object
+                properties:
+                  documentUrl:
+                    type: string
+              examples:
+                default:
+                  summary: Сертификат загружен
+                  value:
+                    documentUrl: "https://i.mobile.de/battery-cert/cert-abc123.pdf"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Self-Upload Account ──────────────────────────────────
+  /sellers/{sellerId}/self-upload-account:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Account]
+      summary: Получить self-upload аккаунт
+      operationId: getSelfUploadAccount
+      responses:
+        '200':
+          description: Self-upload аккаунт
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/SelfUploadAccount'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/SelfUploadAccountExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Account]
+      summary: Создать self-upload аккаунт
+      operationId: createSelfUploadAccount
+      responses:
+        '201':
+          description: Аккаунт создан
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/SelfUploadAccount'
+              examples:
+                default:
+                  $ref: '#/components/examples/SelfUploadAccountExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Account]
+      summary: Удалить self-upload аккаунт
+      operationId: deleteSelfUploadAccount
+      responses:
+        '204':
+          description: Аккаунт удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Ratings ──────────────────────────────────────────────
+  /sellers/{sellerId}/rating/overview:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Ratings]
+      summary: Обзор рейтинга продавца
+      operationId: getRatingOverview
+      responses:
+        '200':
+          description: Обзор рейтинга
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/RatingOverview'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/RatingOverviewExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/rating/ratings:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Ratings]
+      summary: Список оценок
+      operationId: getRatings
+      responses:
+        '200':
+          description: Список оценок
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rating'
+              examples:
+                dealer_1:
+                  $ref: '#/components/examples/RatingsList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/rating/ratings/{ratingId}:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - name: ratingId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Ratings]
+      summary: Получить оценку
+      operationId: getRatingById
+      responses:
+        '200':
+          description: Детали оценки
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                $ref: '#/components/schemas/Rating'
+              examples:
+                default:
+                  $ref: '#/components/examples/RatingExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/rating/ratings/{ratingId}/comment:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - name: ratingId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      tags: [Ratings]
+      summary: Ответить на оценку
+      operationId: replyToRating
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+      responses:
+        '204':
+          description: Ответ сохранён
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /sellers/{sellerId}/rating/invites:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+    get:
+      tags: [Ratings]
+      summary: Список приглашений к оценке
+      operationId: getRatingInvites
+      responses:
+        '200':
+          description: Приглашения
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    adId:
+                      type: string
+                    email:
+                      type: string
+                    sentDate:
+                      type: string
+                      format: date-time
+                    status:
+                      type: string
+                      enum: [PENDING, COMPLETED, EXPIRED]
+              examples:
+                dealer_1:
+                  summary: Приглашения
+                  value:
+                    - adId: "100001"
+                      email: "buyer@example.com"
+                      sentDate: "2026-07-20T10:00:00+02:00"
+                      status: "PENDING"
+                    - adId: "100002"
+                      email: "buyer2@example.com"
+                      sentDate: "2026-07-15T14:30:00+02:00"
+                      status: "COMPLETED"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /sellers/{sellerId}/rating/invites/{adId}:
+    parameters:
+      - $ref: '#/components/parameters/SellerId'
+      - $ref: '#/components/parameters/AdId'
+    get:
+      tags: [Ratings]
+      summary: Получить приглашение
+      operationId: getRatingInvite
+      responses:
+        '200':
+          description: Приглашение
+          content:
+            application/vnd.de.mobile.api+json:
+              schema:
+                type: object
+                properties:
+                  adId:
+                    type: string
+                  email:
+                    type: string
+                  sentDate:
+                    type: string
+                    format: date-time
+                  status:
+                    type: string
+                    enum: [PENDING, COMPLETED, EXPIRED]
+              examples:
+                ad_1:
+                  summary: Приглашение
+                  value:
+                    adId: "100001"
+                    email: "buyer@example.com"
+                    sentDate: "2026-07-20T10:00:00+02:00"
+                    status: "PENDING"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Ratings]
+      summary: Отправить приглашение к оценке
+      operationId: sendRatingInvite
+      requestBody:
+        required: true
+        content:
+          application/vnd.de.mobile.api+json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '204':
+          description: Приглашение отправлено
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: HTTP Basic Authentication
+
+  parameters:
+    SellerId:
+      name: sellerId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: mobileSellerId
+      examples:
+        dealer_1:
+          value: "12345"
+        private_1:
+          value: "67890"
+
+    AdId:
+      name: adId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: mobileAdId
+      examples:
+        dealer_1:
+          value: "100001"
+        private_1:
+          value: "100001"
+        ad_1:
+          value: "100001"
+        ad_2:
+          value: "100002"
+        ad_3:
+          value: "100003"
+
+  schemas:
+    # ── Seller ───────────────────────────────────────────────
+    Seller:
+      type: object
+      properties:
+        mobileSellerId:
+          type: string
+          readOnly: true
+        customerNumber:
+          type: string
+        type:
+          type: string
+          enum: [DEALER, FOR_SALE_BY_OWNER]
+        salutation:
+          type: string
+          enum: [FEMALE, MALE]
+        firstName:
+          type: string
+        lastName:
+          type: string
+        companyName:
+          type: string
+        email:
+          type: string
+        homepage:
+          type: string
+        siteId:
+          type: string
+          enum: [GERMANY, ITALY, SPAIN, FRANCE, AUSTRIA, SWITZERLAND]
+        street:
+          type: string
+        houseNumber:
+          type: string
+        zipcode:
+          type: string
+        city:
+          type: string
+        countryCode:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        phones:
+          $ref: '#/components/schemas/Phones'
+        nameInvisible:
+          type: boolean
+        phoneNumberInvisible:
+          type: boolean
+        commercial:
+          type: boolean
+        readonly:
+          type: boolean
+        mobileSellerSince:
+          type: string
+        settings:
+          $ref: '#/components/schemas/SellerSettings'
+        billingForecast:
+          $ref: '#/components/schemas/BillingForecast'
+
+    SellerList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Seller'
+
+    SellerSettings:
+      type: object
+      properties:
+        maxImages:
+          type: integer
+        maxAds:
+          type: integer
+        maxPrivateRates:
+          type: integer
+        maxCommercialRates:
+          type: integer
+
+    Coordinates:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+
+    Phones:
+      type: object
+      properties:
+        phoneNumbers:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [FIXED_LINE, MOBILE, FAX]
+              number:
+                type: string
+
+    BillingForecast:
+      type: object
+      properties:
+        expectedMonthlyCosts:
+          type: string
+        billingPeriod:
+          type: string
+
+    # ── Ad (Response) ────────────────────────────────────────
+    Ad:
+      type: object
+      properties:
+        mobileAdId:
+          type: string
+          readOnly: true
+        mobileSellerId:
+          type: string
+          readOnly: true
+        vehicleClass:
+          type: string
+          enum: [Car, Motorbike, Van, Truck, Bus, Tractor, Other]
+        category:
+          type: string
+          enum: [Saloon, Estate, SmallCar, Van, SportsCar, Offroad, Motorcycle, Truck, Bus, Cabrio, Coupe, Limousine, StationWagon, Other]
+        make:
+          type: string
+        model:
+          type: string
+        modelDescription:
+          type: string
+        condition:
+          type: string
+          enum: [NEW, USED, PRE_REGISTRATION, DEMONSTRATION]
+        fuel:
+          type: string
+          enum: [PETROL, DIESEL, ELECTRIC, HYBRID, PLUGIN_HYBRID, LPG, CNG, HYDROGEN, ETHANOL]
+        gearbox:
+          type: string
+          enum: [MANUAL_GEAR, AUTOMATIC_GEAR, SEMI_AUTOMATIC]
+        mileage:
+          type: integer
+        power:
+          type: integer
+          description: Мощность в кВт
+        cubicCapacity:
+          type: integer
+        firstRegistration:
+          type: string
+          description: "yyyyMM"
+        vin:
+          type: string
+        exteriorColor:
+          type: string
+          enum: [BLACK, BLUE, BROWN, GOLD, GREEN, GREY, ORANGE, RED, SILVER, WHITE, YELLOW, BEIGE, VIOLET, BRONZE]
+        manufacturerColorName:
+          type: string
+        interiorColor:
+          type: string
+          enum: [BLACK, BEIGE, BROWN, GREY, RED, BLUE, WHITE, OTHER]
+        interiorType:
+          type: string
+          enum: [LEATHER, CLOTH, ALCANTARA, LEATHER_CLOTH, VELOUR, OTHER]
+        metallic:
+          type: boolean
+        numberOfDoors:
+          type: integer
+          enum: [2, 3, 4, 5]
+        numberOfSeats:
+          type: integer
+        numberOfPreviousOwners:
+          type: integer
+        driveType:
+          type: string
+          enum: [FRONT_WHEEL_DRIVE, REAR_WHEEL_DRIVE, ALL_WHEEL_DRIVE]
+        emissionClass:
+          type: string
+          enum: [EURO1, EURO2, EURO3, EURO4, EURO5, EURO6, EURO6D, EURO6E, EURO7]
+        emissionSticker:
+          type: string
+          enum: [GREEN, YELLOW, RED, NONE]
+        usageType:
+          type: string
+          enum: [PRIVATE, COMMERCIAL, TAXI, DRIVING_SCHOOL, RENTAL]
+        countryVersion:
+          type: string
+        hu:
+          type: string
+          description: Hauptuntersuchung (yyyyMM)
+        au:
+          type: string
+          description: Abgasuntersuchung (yyyyMM)
+        damageUnrepaired:
+          type: boolean
+        accidentDamaged:
+          type: boolean
+        roadworthy:
+          type: boolean
+        internalNumber:
+          type: string
+        description:
+          type: string
+          maxLength: 5000
+        videoUrl:
+          type: string
+        # Boolean feature flags
+        abs:
+          type: boolean
+        esp:
+          type: boolean
+        navigationSystem:
+          type: boolean
+        alloyWheels:
+          type: boolean
+        immobilizer:
+          type: boolean
+        centralLocking:
+          type: boolean
+        electricWindows:
+          type: boolean
+        airConditioning:
+          type: boolean
+        climateControl:
+          type: boolean
+        heatedSeats:
+          type: boolean
+        panoramaRoof:
+          type: boolean
+        slidingRoof:
+          type: boolean
+        parkingSensors:
+          type: boolean
+        cruiseControl:
+          type: boolean
+        xenonLights:
+          type: boolean
+        ledHeadlights:
+          type: boolean
+        fogLights:
+          type: boolean
+        daytimeRunningLights:
+          type: boolean
+        trailerCoupling:
+          type: boolean
+        dabRadio:
+          type: boolean
+        bluetooth:
+          type: boolean
+        appleCarplay:
+          type: boolean
+        androidAuto:
+          type: boolean
+        laneAssist:
+          type: boolean
+        blindSpotMonitor:
+          type: boolean
+        adaptiveCruiseControl:
+          type: boolean
+        heatedWindshield:
+          type: boolean
+        startStopSystem:
+          type: boolean
+        leatherSeats:
+          type: boolean
+        electricSeats:
+          type: boolean
+        seatHeating:
+          type: boolean
+        seatVentilation:
+          type: boolean
+        headUpDisplay:
+          type: boolean
+        ambientLighting:
+          type: boolean
+        keylessGo:
+          type: boolean
+        touchscreen:
+          type: boolean
+        soundSystem:
+          type: boolean
+        # Complex objects
+        price:
+          $ref: '#/components/schemas/Price'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+        emissions:
+          $ref: '#/components/schemas/Emissions'
+        consumptions:
+          $ref: '#/components/schemas/Consumptions'
+        costModel:
+          $ref: '#/components/schemas/CostModel'
+        kba:
+          $ref: '#/components/schemas/Kba'
+        dimension:
+          $ref: '#/components/schemas/Dimension'
+        loadingSpace:
+          $ref: '#/components/schemas/Dimension'
+        bookedAdFeatures:
+          type: array
+          items:
+            type: string
+            enum: [PAGE_ONE_AD, EYE_CATCHER, TOP_OF_PAGE, RED_PENCIL, EBAYK_EXPORT, KLEINANZEIGEN_EXPORT, AD_TURBO]
+        bookableFeatures:
+          $ref: '#/components/schemas/BookableFeatures'
+        adQuality:
+          $ref: '#/components/schemas/AdQuality'
+        nationalDelivery:
+          $ref: '#/components/schemas/DeliveryOption'
+        multiLocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/MultiLocation'
+        batteryWarranty:
+          $ref: '#/components/schemas/BatteryWarranty'
+        batteryStateOfHealth:
+          $ref: '#/components/schemas/BatteryStateOfHealth'
+        creationDate:
+          type: string
+          format: date-time
+          readOnly: true
+        modificationDate:
+          type: string
+          format: date-time
+          readOnly: true
+        renewalDate:
+          type: string
+          format: date-time
+
+    # ── Ad Request ───────────────────────────────────────────
+    AdRequest:
+      type: object
+      required: [vehicleClass, category, make, model, condition, fuel, gearbox, price]
+      properties:
+        vehicleClass:
+          type: string
+          enum: [Car, Motorbike, Van, Truck, Bus, Tractor, Other]
+        category:
+          type: string
+          enum: [Saloon, Estate, SmallCar, Van, SportsCar, Offroad, Motorcycle, Truck, Bus, Cabrio, Coupe, Limousine, StationWagon, Other]
+        make:
+          type: string
+        model:
+          type: string
+        modelDescription:
+          type: string
+        condition:
+          type: string
+          enum: [NEW, USED, PRE_REGISTRATION, DEMONSTRATION]
+        fuel:
+          type: string
+          enum: [PETROL, DIESEL, ELECTRIC, HYBRID, PLUGIN_HYBRID, LPG, CNG, HYDROGEN, ETHANOL]
+        gearbox:
+          type: string
+          enum: [MANUAL_GEAR, AUTOMATIC_GEAR, SEMI_AUTOMATIC]
+        mileage:
+          type: integer
+        power:
+          type: integer
+        cubicCapacity:
+          type: integer
+        firstRegistration:
+          type: string
+          description: "yyyyMM"
+        vin:
+          type: string
+          pattern: '^[A-HJ-NPR-Z0-9]{17}$'
+        exteriorColor:
+          type: string
+          enum: [BLACK, BLUE, BROWN, GOLD, GREEN, GREY, ORANGE, RED, SILVER, WHITE, YELLOW, BEIGE, VIOLET, BRONZE]
+        manufacturerColorName:
+          type: string
+        interiorColor:
+          type: string
+          enum: [BLACK, BEIGE, BROWN, GREY, RED, BLUE, WHITE, OTHER]
+        interiorType:
+          type: string
+          enum: [LEATHER, CLOTH, ALCANTARA, LEATHER_CLOTH, VELOUR, OTHER]
+        metallic:
+          type: boolean
+        numberOfDoors:
+          type: integer
+          enum: [2, 3, 4, 5]
+        numberOfSeats:
+          type: integer
+        driveType:
+          type: string
+          enum: [FRONT_WHEEL_DRIVE, REAR_WHEEL_DRIVE, ALL_WHEEL_DRIVE]
+        emissionClass:
+          type: string
+          enum: [EURO1, EURO2, EURO3, EURO4, EURO5, EURO6, EURO6D, EURO6E, EURO7]
+        emissionSticker:
+          type: string
+          enum: [GREEN, YELLOW, RED, NONE]
+        usageType:
+          type: string
+          enum: [PRIVATE, COMMERCIAL, TAXI, DRIVING_SCHOOL, RENTAL]
+        countryVersion:
+          type: string
+        hu:
+          type: string
+        au:
+          type: string
+        damageUnrepaired:
+          type: boolean
+        accidentDamaged:
+          type: boolean
+        roadworthy:
+          type: boolean
+        internalNumber:
+          type: string
+        description:
+          type: string
+          maxLength: 5000
+        videoUrl:
+          type: string
+        price:
+          type: string
+          description: Цена брутто (строка, как в реальном API)
+        abs:
+          type: boolean
+        esp:
+          type: boolean
+        navigationSystem:
+          type: boolean
+        alloyWheels:
+          type: boolean
+        centralLocking:
+          type: boolean
+        electricWindows:
+          type: boolean
+        airConditioning:
+          type: boolean
+        climateControl:
+          type: boolean
+        heatedSeats:
+          type: boolean
+        panoramaRoof:
+          type: boolean
+        parkingSensors:
+          type: boolean
+        cruiseControl:
+          type: boolean
+        ledHeadlights:
+          type: boolean
+        trailerCoupling:
+          type: boolean
+        bluetooth:
+          type: boolean
+        appleCarplay:
+          type: boolean
+        androidAuto:
+          type: boolean
+        laneAssist:
+          type: boolean
+        adaptiveCruiseControl:
+          type: boolean
+        leatherSeats:
+          type: boolean
+        emissions:
+          $ref: '#/components/schemas/Emissions'
+        consumptions:
+          $ref: '#/components/schemas/Consumptions'
+
+    # ── Ads wrapper ──────────────────────────────────────────
+    Ads:
+      type: object
+      properties:
+        ads:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ad'
+
+    # ── Price ────────────────────────────────────────────────
+    Price:
+      type: object
+      properties:
+        consumerPriceGross:
+          type: string
+        consumerPriceNet:
+          type: string
+        dealerPriceGross:
+          type: string
+        dealerPriceNet:
+          type: string
+        currency:
+          type: string
+          enum: [EUR]
+          default: EUR
+        vatRate:
+          type: string
+          description: "НДС в %, например '19'"
+        type:
+          type: string
+          enum: [FIXED, ON_REQUEST]
+
+    # ── Emissions (WLTP) ────────────────────────────────────
+    Emissions:
+      type: object
+      properties:
+        co2Emission:
+          type: number
+          format: double
+          deprecated: true
+        co2Efficiency:
+          type: string
+          deprecated: true
+        combined:
+          $ref: '#/components/schemas/EmissionValues'
+        discharged:
+          $ref: '#/components/schemas/EmissionValues'
+
+    EmissionValues:
+      type: object
+      properties:
+        co2:
+          type: number
+          format: double
+          description: CO2 в г/км
+        co2Class:
+          type: string
+          enum: [A+, A, B, C, D, E, F, G]
+
+    # ── Consumptions (WLTP) ─────────────────────────────────
+    Consumptions:
+      type: object
+      properties:
+        fuelConsumptionCombined:
+          type: number
+          format: double
+          deprecated: true
+        weightedCombinedFuel:
+          type: number
+          format: double
+        weightedCombinedPower:
+          type: number
+          format: double
+        fuel:
+          $ref: '#/components/schemas/ConsumptionValues'
+        power:
+          $ref: '#/components/schemas/ConsumptionValues'
+
+    ConsumptionValues:
+      type: object
+      properties:
+        city:
+          type: number
+          format: double
+        suburban:
+          type: number
+          format: double
+        rural:
+          type: number
+          format: double
+        highway:
+          type: number
+          format: double
+        combined:
+          type: number
+          format: double
+
+    # ── Cost Model ───────────────────────────────────────────
+    CostModel:
+      type: object
+      properties:
+        fuelPrice:
+          type: string
+        powerPrice:
+          type: string
+        tax:
+          type: string
+        consumptionCosts:
+          type: string
+        consumptionPriceYear:
+          type: integer
+        timeFrame:
+          type: object
+          properties:
+            from:
+              type: integer
+            till:
+              type: integer
+        co2Costs:
+          type: object
+          properties:
+            low:
+              $ref: '#/components/schemas/Co2CostModel'
+            middle:
+              $ref: '#/components/schemas/Co2CostModel'
+            high:
+              $ref: '#/components/schemas/Co2CostModel'
+
+    Co2CostModel:
+      type: object
+      properties:
+        basePrice:
+          type: string
+        accumulated:
+          type: string
+
+    # ── Image ────────────────────────────────────────────────
+    Image:
+      type: object
+      properties:
+        ref:
+          type: string
+          description: URL изображения
+        hash:
+          type: string
+
+    Images:
+      type: object
+      properties:
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+
+    # ── Auto Panorama ────────────────────────────────────────
+    AutoPanoramaImage:
+      type: object
+      properties:
+        ref:
+          type: string
+        hash:
+          type: string
+        status:
+          type: string
+          enum: [PROCESSING, READY, FAILED]
+
+    # ── KBA ──────────────────────────────────────────────────
+    Kba:
+      type: object
+      properties:
+        hsn:
+          type: string
+          description: Hersteller-Schlüsselnummer
+        tsn:
+          type: string
+          description: Typ-Schlüsselnummer
+
+    # ── Dimension ────────────────────────────────────────────
+    Dimension:
+      type: object
+      properties:
+        length:
+          type: integer
+        width:
+          type: integer
+        height:
+          type: integer
+
+    # ── Bookable Features ────────────────────────────────────
+    BookableFeatures:
+      type: object
+      properties:
+        pageOneAd:
+          $ref: '#/components/schemas/BookableFeature'
+        eyeCatcher:
+          $ref: '#/components/schemas/BookableFeature'
+        topOfPage:
+          $ref: '#/components/schemas/BookableFeature'
+        redPencil:
+          $ref: '#/components/schemas/BookableFeature'
+        ebaykExport:
+          $ref: '#/components/schemas/BookableFeature'
+        kleinanzeigenExport:
+          $ref: '#/components/schemas/BookableFeature'
+        adTurbo:
+          $ref: '#/components/schemas/BookableFeature'
+
+    BookableFeature:
+      type: object
+      properties:
+        active:
+          type: boolean
+        blocked:
+          type: boolean
+        reason:
+          type: string
+          enum: [BOOKING_ASSISTANCE, COST_CONTROL, AUTOMATIC_KLEINANZEIGEN_EXPORT, DEALER_RATING_INSUFFICIENT, DEALER_ACCOUNT_TYPE_TOO_LOW, MOBILE_DE_REQUIREMENTS, NO_CONTINGENT_LEFT, NOT_BOOKABLE, KLEINANZEIGEN_EXPORT_NOT_POSSIBLE, AD_TURBO]
+
+    # ── Ad Quality ───────────────────────────────────────────
+    AdQuality:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [BLOCKED, DELETED]
+        reason:
+          type: string
+        secondReason:
+          type: string
+
+    # ── Price Rating ─────────────────────────────────────────
+    PriceRating:
+      type: object
+      properties:
+        label:
+          type: string
+          enum: [VERY_GOOD, GOOD, FAIR, HIGH, VERY_HIGH]
+        labelRanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceRatingLabelRange'
+        reasons:
+          type: array
+          items:
+            type: string
+
+    PriceRatingLabelRange:
+      type: object
+      properties:
+        label:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+
+    # ── Statistic ────────────────────────────────────────────
+    Statistic:
+      type: object
+      properties:
+        impressions:
+          type: integer
+          format: int64
+        parkings:
+          type: integer
+          format: int64
+        emails:
+          type: integer
+          format: int64
+        prints:
+          type: integer
+          format: int64
+        calls:
+          type: integer
+          format: int64
+
+    # ── Leasing ──────────────────────────────────────────────
+    Leasing:
+      type: object
+      properties:
+        monthlyRate:
+          type: number
+          format: double
+        downPayment:
+          type: number
+          format: double
+        contractDuration:
+          type: integer
+          description: Длительность в месяцах
+        annualMileage:
+          type: integer
+        totalCost:
+          type: number
+          format: double
+        effectiveInterestRate:
+          type: number
+          format: double
+        leasingProvider:
+          type: string
+        leasingType:
+          type: string
+          enum: [KM_LEASING, RESIDUAL_VALUE_LEASING]
+        rateType:
+          type: string
+          enum: [PRIVATE, COMMERCIAL]
+
+    # ── Direct Offer ─────────────────────────────────────────
+    DirectOffer:
+      type: object
+      properties:
+        offerPrice:
+          type: number
+          format: double
+        originalPrice:
+          type: number
+          format: double
+        validUntil:
+          type: string
+          format: date-time
+        description:
+          type: string
+        active:
+          type: boolean
+
+    # ── Quality Check ────────────────────────────────────────
+    QualityCheck:
+      type: object
+      properties:
+        mobileAdId:
+          type: string
+        overallScore:
+          type: integer
+          description: 0-100
+        imageScore:
+          type: integer
+        descriptionScore:
+          type: integer
+        dataCompletenessScore:
+          type: integer
+        recommendations:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [GOOD, NEEDS_IMPROVEMENT, POOR]
+
+    # ── Delivery Option ──────────────────────────────────────
+    DeliveryOption:
+      type: object
+      properties:
+        radius:
+          type: integer
+          format: int64
+          description: Радиус доставки в км
+        period:
+          type: integer
+          description: Срок доставки в днях
+        fee:
+          type: number
+          format: double
+        additionalInformation:
+          type: string
+
+    # ── Multi Location ───────────────────────────────────────
+    MultiLocation:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        location:
+          $ref: '#/components/schemas/Location'
+        deliveryOption:
+          $ref: '#/components/schemas/DeliveryOption'
+
+    Location:
+      type: object
+      properties:
+        street:
+          type: string
+        houseNumber:
+          type: string
+        zip:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+
+    # ── Feature Settings ─────────────────────────────────────
+    FeatureSettings:
+      type: object
+      properties:
+        envkv:
+          type: object
+          properties:
+            incomplete:
+              type: boolean
+        ebikeLeasing:
+          type: object
+          properties:
+            active:
+              type: boolean
+        directOffer:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+        autoPanorama:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+        nationalDelivery:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+
+    # ── Individual Contact ───────────────────────────────────
+    IndividualContact:
+      type: object
+      properties:
+        individualContactId:
+          type: string
+        salutation:
+          type: string
+          enum: [FEMALE, MALE]
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        mobile:
+          type: string
+
+    # ── Battery ──────────────────────────────────────────────
+    BatteryWarranty:
+      type: object
+      properties:
+        mileage:
+          type: integer
+        years:
+          type: integer
+
+    BatteryStateOfHealth:
+      type: object
+      properties:
+        capacity:
+          type: number
+          format: double
+          description: Оставшаяся ёмкость в %
+        documentUrl:
+          type: string
+
+    # ── Self-Upload Account ──────────────────────────────────
+    SelfUploadAccount:
+      type: object
+      properties:
+        username:
+          type: string
+        active:
+          type: boolean
+        createdDate:
+          type: string
+          format: date-time
+
+    # ── Ratings ──────────────────────────────────────────────
+    RatingOverview:
+      type: object
+      properties:
+        averageRating:
+          type: number
+          format: double
+        totalRatings:
+          type: integer
+        recommendationRate:
+          type: number
+          format: double
+          description: Процент рекомендаций
+        ratingDistribution:
+          type: object
+          properties:
+            five:
+              type: integer
+            four:
+              type: integer
+            three:
+              type: integer
+            two:
+              type: integer
+            one:
+              type: integer
+
+    Rating:
+      type: object
+      properties:
+        ratingId:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        title:
+          type: string
+        comment:
+          type: string
+        author:
+          type: string
+        date:
+          type: string
+          format: date-time
+        adId:
+          type: string
+        reply:
+          $ref: '#/components/schemas/RatingReply'
+
+    RatingReply:
+      type: object
+      properties:
+        comment:
+          type: string
+        date:
+          type: string
+          format: date-time
+
+    # ── Error ────────────────────────────────────────────────
+    UserError:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+        args:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              value:
+                type: string
+                nullable: true
+
+  examples:
+    # ── Sellers ──────────────────────────────────────────────
+    SellersList:
+      summary: Список продавцов
+      value:
+        - mobileSellerId: "12345"
+          customerNumber: "CUST-2024-001"
+          type: DEALER
+          companyName: "Autohaus Müller GmbH"
+          siteId: GERMANY
+          city: "Berlin"
+          countryCode: "DE"
+        - mobileSellerId: "67890"
+          customerNumber: "CUST-2024-042"
+          type: FOR_SALE_BY_OWNER
+          salutation: FEMALE
+          firstName: "Anna"
+          lastName: "Schmidt"
+          siteId: GERMANY
+          city: "München"
+          countryCode: "DE"
+
+    SellerDealer:
+      summary: Дилер
+      value:
+        mobileSellerId: "12345"
+        customerNumber: "CUST-2024-001"
+        type: DEALER
+        salutation: MALE
+        firstName: "Hans"
+        lastName: "Müller"
+        companyName: "Autohaus Müller GmbH"
+        email: "hans.mueller@autohaus-mueller.de"
+        homepage: "https://www.autohaus-mueller.de"
+        siteId: GERMANY
+        street: "Berliner Allee"
+        houseNumber: "100"
+        zipcode: "10115"
+        city: "Berlin"
+        countryCode: "DE"
+        coordinates:
+          latitude: 52.5200
+          longitude: 13.4050
+        phones:
+          phoneNumbers:
+            - type: FIXED_LINE
+              number: "+49 30 12345678"
+            - type: MOBILE
+              number: "+49 170 1234567"
+        nameInvisible: false
+        phoneNumberInvisible: false
+        commercial: true
+        readonly: false
+        mobileSellerSince: "2020-01-15"
+        settings:
+          maxImages: 30
+          maxAds: 500
+          maxPrivateRates: 50
+          maxCommercialRates: 100
+
+    SellerPrivate:
+      summary: Частный продавец
+      value:
+        mobileSellerId: "67890"
+        customerNumber: "CUST-2024-042"
+        type: FOR_SALE_BY_OWNER
+        salutation: FEMALE
+        firstName: "Anna"
+        lastName: "Schmidt"
+        siteId: GERMANY
+        street: "Leopoldstraße"
+        houseNumber: "42"
+        zipcode: "80802"
+        city: "München"
+        countryCode: "DE"
+        coordinates:
+          latitude: 48.1351
+          longitude: 11.5820
+        phones:
+          phoneNumbers:
+            - type: MOBILE
+              number: "+49 171 9876543"
+        nameInvisible: false
+        phoneNumberInvisible: true
+        commercial: false
+        readonly: false
+        mobileSellerSince: "2024-06-01"
+        settings:
+          maxImages: 10
+          maxAds: 5
+
+    FeatureSettingsExample:
+      summary: Feature settings дилера
+      value:
+        envkv:
+          incomplete: false
+        ebikeLeasing:
+          active: false
+        directOffer:
+          enabled: true
+        autoPanorama:
+          enabled: true
+        nationalDelivery:
+          enabled: true
+
+    # ── Contacts ─────────────────────────────────────────────
+    ContactsList:
+      summary: Список контактов
+      value:
+        - individualContactId: "contact-001"
+          salutation: MALE
+          firstName: "Peter"
+          lastName: "Weber"
+          email: "peter.weber@example.com"
+          phone: "+49 30 99998888"
+        - individualContactId: "contact-002"
+          salutation: FEMALE
+          firstName: "Maria"
+          lastName: "Fischer"
+          email: "maria.fischer@example.com"
+          mobile: "+49 172 1112233"
+
+    ContactCreated:
+      summary: Созданный контакт
+      value:
+        individualContactId: "contact-003"
+        salutation: MALE
+        firstName: "Klaus"
+        lastName: "Hoffmann"
+        email: "klaus.hoffmann@example.com"
+        phone: "+49 30 55556666"
+
+    # ── Locations ────────────────────────────────────────────
+    MultiLocationsExample:
+      summary: Мультилокации дилера
+      value:
+        - id: "loc-001"
+          name: "Autohaus Müller — Berlin Hauptstandort"
+          location:
+            street: "Berliner Allee"
+            houseNumber: "100"
+            zip: "10115"
+            city: "Berlin"
+            country: "DE"
+          deliveryOption:
+            radius: 200
+            period: 7
+            fee: 299.00
+            additionalInformation: "Lieferung innerhalb von 7 Werktagen"
+        - id: "loc-002"
+          name: "Autohaus Müller — Hamburg Filiale"
+          location:
+            street: "Reeperbahn"
+            houseNumber: "15"
+            zip: "20359"
+            city: "Hamburg"
+            country: "DE"
+          deliveryOption:
+            radius: 150
+            period: 5
+            fee: 199.00
+
+    # ── Ads ──────────────────────────────────────────────────
+    AdsList:
+      summary: Список объявлений дилера
+      value:
+        ads:
+          - mobileAdId: "100001"
+            mobileSellerId: "12345"
+            vehicleClass: Car
+            category: Saloon
+            make: "BMW"
+            model: "320d xDrive"
+            condition: USED
+            fuel: DIESEL
+            gearbox: AUTOMATIC_GEAR
+            price:
+              consumerPriceGross: "28900"
+              currency: EUR
+              type: FIXED
+            firstRegistration: "202203"
+            mileage: 35000
+            power: 140
+          - mobileAdId: "100002"
+            mobileSellerId: "12345"
+            vehicleClass: Car
+            category: SmallCar
+            make: "Tesla"
+            model: "Model 3 Long Range"
+            condition: USED
+            fuel: ELECTRIC
+            gearbox: AUTOMATIC_GEAR
+            price:
+              consumerPriceGross: "42500"
+              currency: EUR
+              type: FIXED
+            firstRegistration: "202306"
+            mileage: 18000
+            power: 324
+          - mobileAdId: "100003"
+            mobileSellerId: "12345"
+            vehicleClass: Motorbike
+            category: Motorcycle
+            make: "BMW"
+            model: "R 1250 GS Adventure"
+            condition: USED
+            fuel: PETROL
+            gearbox: MANUAL_GEAR
+            price:
+              consumerPriceGross: "18900"
+              currency: EUR
+              type: FIXED
+            firstRegistration: "202105"
+            mileage: 12000
+            power: 100
+
+    AdRequestExample:
+      summary: Запрос создания объявления
+      value:
+        vehicleClass: Car
+        category: Saloon
+        make: "BMW"
+        model: "320d xDrive"
+        modelDescription: "320d xDrive M Sport"
+        condition: USED
+        fuel: DIESEL
+        gearbox: AUTOMATIC_GEAR
+        mileage: 35000
+        power: 140
+        cubicCapacity: 1995
+        firstRegistration: "202203"
+        exteriorColor: BLACK
+        manufacturerColorName: "Black Sapphire Metallic"
+        interiorColor: BLACK
+        interiorType: LEATHER
+        metallic: true
+        numberOfDoors: 4
+        driveType: ALL_WHEEL_DRIVE
+        emissionClass: EURO6D
+        emissionSticker: GREEN
+        price: "28900"
+        abs: true
+        esp: true
+        navigationSystem: true
+        heatedSeats: true
+        parkingSensors: true
+        cruiseControl: true
+        ledHeadlights: true
+        bluetooth: true
+        appleCarplay: true
+        androidAuto: true
+        laneAssist: true
+        adaptiveCruiseControl: true
+        leatherSeats: true
+        description: "BMW 320d xDrive M Sport in Topzustand. Scheckheftgepflegt, 1. Hand."
+        emissions:
+          combined:
+            co2: 129.0
+            co2Class: B
+        consumptions:
+          fuel:
+            city: 5.8
+            suburban: 4.5
+            rural: 4.1
+            highway: 4.3
+            combined: 4.9
+
+    AdBmw:
+      summary: BMW 320d xDrive
+      value:
+        mobileAdId: "100001"
+        mobileSellerId: "12345"
+        vehicleClass: Car
+        category: Saloon
+        make: "BMW"
+        model: "320d xDrive"
+        modelDescription: "320d xDrive M Sport"
+        condition: USED
+        fuel: DIESEL
+        gearbox: AUTOMATIC_GEAR
+        mileage: 35000
+        power: 140
+        cubicCapacity: 1995
+        firstRegistration: "202203"
+        exteriorColor: BLACK
+        manufacturerColorName: "Black Sapphire Metallic"
+        interiorColor: BLACK
+        interiorType: LEATHER
+        metallic: true
+        numberOfDoors: 4
+        numberOfSeats: 5
+        numberOfPreviousOwners: 1
+        driveType: ALL_WHEEL_DRIVE
+        emissionClass: EURO6D
+        emissionSticker: GREEN
+        damageUnrepaired: false
+        accidentDamaged: false
+        roadworthy: true
+        internalNumber: "BMW-2024-001"
+        description: "BMW 320d xDrive M Sport in Topzustand. Scheckheftgepflegt, 1. Hand, Nichtraucherfahrzeug."
+        abs: true
+        esp: true
+        navigationSystem: true
+        alloyWheels: true
+        centralLocking: true
+        electricWindows: true
+        airConditioning: true
+        climateControl: true
+        heatedSeats: true
+        parkingSensors: true
+        cruiseControl: true
+        ledHeadlights: true
+        fogLights: true
+        daytimeRunningLights: true
+        bluetooth: true
+        appleCarplay: true
+        androidAuto: true
+        laneAssist: true
+        blindSpotMonitor: true
+        adaptiveCruiseControl: true
+        leatherSeats: true
+        electricSeats: true
+        ambientLighting: true
+        keylessGo: true
+        touchscreen: true
+        soundSystem: true
+        price:
+          consumerPriceGross: "28900"
+          consumerPriceNet: "24285.71"
+          dealerPriceGross: "26900"
+          dealerPriceNet: "22605.04"
+          currency: EUR
+          vatRate: "19"
+          type: FIXED
+        images:
+          - ref: "https://i.mobile.de/images/100001/0_800x600.jpg"
+            hash: "abc123def456"
+          - ref: "https://i.mobile.de/images/100001/1_800x600.jpg"
+            hash: "def456abc789"
+          - ref: "https://i.mobile.de/images/100001/2_800x600.jpg"
+            hash: "ghi789jkl012"
+        emissions:
+          combined:
+            co2: 129.0
+            co2Class: B
+        consumptions:
+          fuel:
+            city: 5.8
+            suburban: 4.5
+            rural: 4.1
+            highway: 4.3
+            combined: 4.9
+        costModel:
+          fuelPrice: "1.65"
+          tax: "274"
+          consumptionCosts: "1617"
+          consumptionPriceYear: 2026
+          timeFrame:
+            from: 2026
+            till: 2027
+        kba:
+          hsn: "0005"
+          tsn: "CKR"
+        dimension:
+          length: 4709
+          width: 1827
+          height: 1435
+        bookedAdFeatures:
+          - TOP_OF_PAGE
+          - EYE_CATCHER
+        bookableFeatures:
+          pageOneAd:
+            active: false
+            blocked: false
+          eyeCatcher:
+            active: true
+            blocked: false
+          topOfPage:
+            active: true
+            blocked: false
+          redPencil:
+            active: false
+            blocked: true
+            reason: COST_CONTROL
+        nationalDelivery:
+          radius: 300
+          period: 7
+          fee: 399.00
+          additionalInformation: "Bundesweite Lieferung möglich"
+        creationDate: "2025-12-01T10:30:00+01:00"
+        modificationDate: "2025-12-15T14:22:00+01:00"
+
+    AdTesla:
+      summary: Tesla Model 3 Long Range
+      value:
+        mobileAdId: "100002"
+        mobileSellerId: "12345"
+        vehicleClass: Car
+        category: Saloon
+        make: "Tesla"
+        model: "Model 3 Long Range"
+        modelDescription: "Model 3 Long Range AWD"
+        condition: USED
+        fuel: ELECTRIC
+        gearbox: AUTOMATIC_GEAR
+        mileage: 18000
+        power: 324
+        firstRegistration: "202306"
+        exteriorColor: WHITE
+        manufacturerColorName: "Pearl White Multi-Coat"
+        interiorColor: BLACK
+        interiorType: LEATHER_CLOTH
+        metallic: true
+        numberOfDoors: 4
+        numberOfSeats: 5
+        numberOfPreviousOwners: 1
+        driveType: ALL_WHEEL_DRIVE
+        emissionClass: EURO6E
+        emissionSticker: GREEN
+        damageUnrepaired: false
+        accidentDamaged: false
+        roadworthy: true
+        description: "Tesla Model 3 Long Range AWD. Autopilot, Premium Interior, 19\" Sport Felgen."
+        abs: true
+        esp: true
+        navigationSystem: true
+        alloyWheels: true
+        centralLocking: true
+        electricWindows: true
+        airConditioning: true
+        climateControl: true
+        heatedSeats: true
+        panoramaRoof: true
+        parkingSensors: true
+        cruiseControl: true
+        ledHeadlights: true
+        bluetooth: true
+        appleCarplay: false
+        androidAuto: false
+        laneAssist: true
+        blindSpotMonitor: true
+        adaptiveCruiseControl: true
+        leatherSeats: false
+        electricSeats: true
+        seatHeating: true
+        seatVentilation: true
+        ambientLighting: true
+        keylessGo: true
+        touchscreen: true
+        soundSystem: true
+        price:
+          consumerPriceGross: "42500"
+          consumerPriceNet: "35714.29"
+          currency: EUR
+          vatRate: "19"
+          type: FIXED
+        images:
+          - ref: "https://i.mobile.de/images/100002/0_800x600.jpg"
+            hash: "tsl001abc"
+          - ref: "https://i.mobile.de/images/100002/1_800x600.jpg"
+            hash: "tsl002def"
+        emissions:
+          combined:
+            co2: 0.0
+            co2Class: A+
+        consumptions:
+          weightedCombinedPower: 16.1
+          power:
+            combined: 16.1
+            city: 17.2
+            suburban: 15.8
+            rural: 15.1
+            highway: 16.9
+        batteryWarranty:
+          mileage: 192000
+          years: 8
+        batteryStateOfHealth:
+          capacity: 96.5
+          documentUrl: "https://i.mobile.de/battery/100002-soh.pdf"
+        bookedAdFeatures:
+          - TOP_OF_PAGE
+        creationDate: "2025-11-20T08:00:00+01:00"
+        modificationDate: "2025-12-10T09:15:00+01:00"
+
+    AdMotorcycle:
+      summary: BMW R 1250 GS Adventure (Motorrad)
+      value:
+        mobileAdId: "100003"
+        mobileSellerId: "12345"
+        vehicleClass: Motorbike
+        category: Motorcycle
+        make: "BMW"
+        model: "R 1250 GS Adventure"
+        modelDescription: "R 1250 GS Adventure Triple Black"
+        condition: USED
+        fuel: PETROL
+        gearbox: MANUAL_GEAR
+        mileage: 12000
+        power: 100
+        cubicCapacity: 1254
+        firstRegistration: "202105"
+        exteriorColor: BLACK
+        manufacturerColorName: "Triple Black"
+        numberOfPreviousOwners: 1
+        damageUnrepaired: false
+        accidentDamaged: false
+        roadworthy: true
+        description: "BMW R 1250 GS Adventure Triple Black. Topausstattung mit Navigation, Sitzheizung, LED-Scheinwerfer."
+        price:
+          consumerPriceGross: "18900"
+          currency: EUR
+          type: FIXED
+        images:
+          - ref: "https://i.mobile.de/images/100003/0_800x600.jpg"
+            hash: "moto001xyz"
+        creationDate: "2026-01-10T15:00:00+01:00"
+        modificationDate: "2026-01-10T15:00:00+01:00"
+
+    # ── Images ───────────────────────────────────────────────
+    ImagesList:
+      summary: Список изображений
+      value:
+        images:
+          - ref: "https://i.mobile.de/images/100001/0_800x600.jpg"
+            hash: "abc123def456"
+          - ref: "https://i.mobile.de/images/100001/1_800x600.jpg"
+            hash: "def456abc789"
+          - ref: "https://i.mobile.de/images/100001/2_800x600.jpg"
+            hash: "ghi789jkl012"
+
+    ImageUploaded:
+      summary: Загруженное изображение
+      value:
+        ref: "https://i.mobile.de/images/uploaded/tmp-{{ randomInt(10000, 99999) }}.jpg"
+        hash: "uploaded-hash-{{ randomInt(1000, 9999) }}"
+
+    PanoramaUploaded:
+      summary: Панорама интерьера загружена
+      value:
+        ref: "https://i.mobile.de/panorama/interior/pan-{{ randomInt(10000, 99999) }}.jpg"
+        hash: "pan-int-{{ randomInt(1000, 9999) }}"
+        status: PROCESSING
+
+    PanoramaExteriorUploaded:
+      summary: Панорама экстерьера загружена
+      value:
+        ref: "https://i.mobile.de/panorama/exterior/pan-{{ randomInt(10000, 99999) }}.jpg"
+        hash: "pan-ext-{{ randomInt(1000, 9999) }}"
+        status: PROCESSING
+
+    # ── Statistics ───────────────────────────────────────────
+    PriceRatingGood:
+      summary: Хорошая цена
+      value:
+        label: GOOD
+        labelRanges:
+          - label: VERY_GOOD
+            from: "0"
+            to: "24500"
+          - label: GOOD
+            from: "24500"
+            to: "29000"
+          - label: FAIR
+            from: "29000"
+            to: "33500"
+          - label: HIGH
+            from: "33500"
+            to: "38000"
+          - label: VERY_HIGH
+            from: "38000"
+            to: "999999"
+        reasons:
+          - "Price is below market average for comparable vehicles"
+          - "Good mileage for the age"
+
+    PriceRatingHigh:
+      summary: Высокая цена
+      value:
+        label: HIGH
+        labelRanges:
+          - label: VERY_GOOD
+            from: "0"
+            to: "35000"
+          - label: GOOD
+            from: "35000"
+            to: "40000"
+          - label: FAIR
+            from: "40000"
+            to: "45000"
+          - label: HIGH
+            from: "45000"
+            to: "50000"
+          - label: VERY_HIGH
+            from: "50000"
+            to: "999999"
+        reasons:
+          - "Price is above market average"
+          - "Higher mileage than comparable vehicles"
+
+    StatisticExample:
+      summary: Статистика объявления
+      value:
+        impressions: 1250
+        parkings: 67
+        emails: 23
+        prints: 12
+        calls: 8
+
+    # ── Quality Check ────────────────────────────────────────
+    QualityCheckList:
+      summary: Качество объявлений
+      value:
+        - mobileAdId: "100001"
+          overallScore: 85
+          imageScore: 90
+          descriptionScore: 80
+          dataCompletenessScore: 85
+          recommendations:
+            - "Add more interior photos"
+            - "Include service history in description"
+          status: GOOD
+        - mobileAdId: "100002"
+          overallScore: 72
+          imageScore: 65
+          descriptionScore: 75
+          dataCompletenessScore: 78
+          recommendations:
+            - "Upload at least 5 photos for better visibility"
+            - "Add WLTP consumption data"
+          status: NEEDS_IMPROVEMENT
+
+    QualityCheckExample:
+      summary: Качество одного объявления
+      value:
+        mobileAdId: "100001"
+        overallScore: 85
+        imageScore: 90
+        descriptionScore: 80
+        dataCompletenessScore: 85
+        recommendations:
+          - "Add more interior photos"
+          - "Include service history in description"
+        status: GOOD
+
+    # ── Leasing ──────────────────────────────────────────────
+    LeasingExample:
+      summary: Лизинг BMW
+      value:
+        monthlyRate: 349.00
+        downPayment: 5000.00
+        contractDuration: 36
+        annualMileage: 15000
+        totalCost: 17564.00
+        effectiveInterestRate: 4.99
+        leasingProvider: "BMW Financial Services"
+        leasingType: KM_LEASING
+        rateType: PRIVATE
+
+    # ── Direct Offer ─────────────────────────────────────────
+    DirectOfferExample:
+      summary: Прямое предложение
+      value:
+        offerPrice: 26500.00
+        originalPrice: 28900.00
+        validUntil: "2026-08-31T23:59:59+02:00"
+        description: "Sonderangebot für Schnellentschlossene — inkl. 1 Jahr Garantie"
+        active: true
+
+    # ── Self-Upload Account ──────────────────────────────────
+    SelfUploadAccountExample:
+      summary: Self-upload аккаунт
+      value:
+        username: "mueller-upload"
+        active: true
+        createdDate: "2024-03-15T10:00:00+01:00"
+
+    # ── Ratings ──────────────────────────────────────────────
+    RatingOverviewExample:
+      summary: Обзор рейтинга
+      value:
+        averageRating: 4.3
+        totalRatings: 127
+        recommendationRate: 92.5
+        ratingDistribution:
+          five: 68
+          four: 35
+          three: 14
+          two: 6
+          one: 4
+
+    RatingsList:
+      summary: Список оценок
+      value:
+        - ratingId: "rat-001"
+          rating: 5
+          title: "Sehr zufrieden!"
+          comment: "Sehr professioneller Händler, Auto war genau wie beschrieben."
+          author: "Max M."
+          date: "2026-07-10T14:30:00+02:00"
+          adId: "100001"
+          reply:
+            comment: "Vielen Dank für Ihr positives Feedback!"
+            date: "2026-07-11T09:00:00+02:00"
+        - ratingId: "rat-002"
+          rating: 4
+          title: "Guter Service"
+          comment: "Alles gut gelaufen, nur die Wartezeit war etwas lang."
+          author: "Sandra K."
+          date: "2026-07-05T11:00:00+02:00"
+          adId: "100002"
+
+    RatingExample:
+      summary: Одна оценка
+      value:
+        ratingId: "rat-001"
+        rating: 5
+        title: "Sehr zufrieden!"
+        comment: "Sehr professioneller Händler, Auto war genau wie beschrieben. Abholung war reibungslos."
+        author: "Max M."
+        date: "2026-07-10T14:30:00+02:00"
+        adId: "100001"
+        reply:
+          comment: "Vielen Dank für Ihr positives Feedback! Wir freuen uns auf Ihren nächsten Besuch."
+          date: "2026-07-11T09:00:00+02:00"
+
+  responses:
+    Unauthorized:
+      description: Не авторизован
+      content:
+        application/vnd.de.mobile.api+json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/UserError'
+          example:
+            - code: UNAUTHORIZED
+              args: []
+
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/vnd.de.mobile.api+json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/UserError'
+          example:
+            - code: NOT_FOUND
+              args:
+                - key: resource
+                  value: null
+
+    BadRequest:
+      description: Ошибка валидации
+      content:
+        application/vnd.de.mobile.api+json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/UserError'
+          example:
+            - code: VALIDATION_ERROR
+              args:
+                - key: field
+                  value: make
+            - code: REQUIRED_FIELD_MISSING
+              args:
+                - key: field
+                  value: price

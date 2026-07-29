@@ -1,0 +1,860 @@
+{
+  "info": {
+    "_postman_id": "mobile-de-seller-api-v3",
+    "name": "mobile.de Seller API",
+    "version": "1.0.0",
+    "description": "Complete Postman collection for mobile.de Seller API mock (Microcks). All ~50 endpoints covered with realistic examples.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "test-api-user", "type": "string" },
+      { "key": "password", "value": "test-password", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8585/rest/mobile.de+Seller+API/1.0.0", "type": "string" },
+    { "key": "sellerId", "value": "12345", "type": "string" },
+    { "key": "adId", "value": "100001", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Sellers",
+      "item": [
+        {
+          "name": "List Sellers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+                "url": { "raw": "{{baseUrl}}/sellers", "host": ["{{baseUrl}}"], "path": ["sellers"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "[{\"mobileSellerId\":\"12345\",\"customerNumber\":\"CUST-2024-001\",\"type\":\"DEALER\",\"companyName\":\"Autohaus Müller GmbH\",\"siteId\":\"GERMANY\"},{\"mobileSellerId\":\"67890\",\"customerNumber\":\"CUST-2024-042\",\"type\":\"FOR_SALE_BY_OWNER\",\"salutation\":\"FEMALE\",\"firstName\":\"Anna\",\"lastName\":\"Schmidt\",\"siteId\":\"GERMANY\"}]"
+            }
+          ]
+        },
+        {
+          "name": "Get Seller — Dealer",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/12345"
+          },
+          "response": [
+            {
+              "name": "Dealer",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"mobileSellerId\":\"12345\",\"customerNumber\":\"CUST-2024-001\",\"type\":\"DEALER\",\"salutation\":\"MALE\",\"firstName\":\"Hans\",\"lastName\":\"Müller\",\"companyName\":\"Autohaus Müller GmbH\",\"email\":\"hans.mueller@autohaus-mueller.de\",\"siteId\":\"GERMANY\",\"street\":\"Berliner Allee\",\"houseNumber\":\"100\",\"zipcode\":\"10115\",\"city\":\"Berlin\",\"countryCode\":\"DE\",\"phones\":{\"phoneNumbers\":[{\"type\":\"FIXED_LINE\",\"number\":\"+49 30 12345678\"}]},\"commercial\":true,\"settings\":{\"maxImages\":30,\"maxAds\":500}}"
+            }
+          ]
+        },
+        {
+          "name": "Get Seller — Private",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/67890"
+          },
+          "response": [
+            {
+              "name": "Private seller",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"mobileSellerId\":\"67890\",\"customerNumber\":\"CUST-2024-042\",\"type\":\"FOR_SALE_BY_OWNER\",\"salutation\":\"FEMALE\",\"firstName\":\"Anna\",\"lastName\":\"Schmidt\",\"siteId\":\"GERMANY\",\"city\":\"München\",\"countryCode\":\"DE\",\"commercial\":false,\"phoneNumberInvisible\":true,\"settings\":{\"maxImages\":10,\"maxAds\":5}}"
+            }
+          ]
+        },
+        {
+          "name": "Get Feature Settings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/feature-settings"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"envkv\":{\"incomplete\":false},\"ebikeLeasing\":{\"active\":false},\"directOffer\":{\"enabled\":true},\"autoPanorama\":{\"enabled\":true},\"nationalDelivery\":{\"enabled\":true}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ads",
+      "item": [
+        {
+          "name": "List Ads",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"ads\":[{\"mobileAdId\":\"100001\",\"make\":\"BMW\",\"model\":\"320d xDrive\",\"vehicleClass\":\"Car\",\"category\":\"Saloon\",\"condition\":\"USED\",\"fuel\":\"DIESEL\",\"gearbox\":\"AUTOMATIC_GEAR\",\"price\":{\"consumerPriceGross\":\"28900\",\"currency\":\"EUR\",\"type\":\"FIXED\"},\"firstRegistration\":\"202203\",\"mileage\":35000},{\"mobileAdId\":\"100002\",\"make\":\"Tesla\",\"model\":\"Model 3 Long Range\",\"vehicleClass\":\"Car\",\"category\":\"Saloon\",\"condition\":\"USED\",\"fuel\":\"ELECTRIC\",\"gearbox\":\"AUTOMATIC_GEAR\",\"price\":{\"consumerPriceGross\":\"42500\",\"currency\":\"EUR\",\"type\":\"FIXED\"},\"firstRegistration\":\"202306\",\"mileage\":18000}]}"
+            }
+          ]
+        },
+        {
+          "name": "Get Ad — BMW 320d",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/100001"
+          },
+          "response": [
+            {
+              "name": "BMW ad",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"mobileAdId\":\"100001\",\"mobileSellerId\":\"12345\",\"vehicleClass\":\"Car\",\"category\":\"Saloon\",\"make\":\"BMW\",\"model\":\"320d xDrive\",\"condition\":\"USED\",\"fuel\":\"DIESEL\",\"gearbox\":\"AUTOMATIC_GEAR\",\"mileage\":35000,\"power\":140,\"cubicCapacity\":1995,\"firstRegistration\":\"202203\",\"exteriorColor\":\"BLACK\",\"interiorColor\":\"BLACK\",\"interiorType\":\"LEATHER\",\"metallic\":true,\"numberOfDoors\":4,\"driveType\":\"ALL_WHEEL_DRIVE\",\"emissionClass\":\"EURO6D\",\"price\":{\"consumerPriceGross\":\"28900\",\"currency\":\"EUR\",\"type\":\"FIXED\",\"vatRate\":\"19\"},\"abs\":true,\"esp\":true,\"navigationSystem\":true,\"heatedSeats\":true,\"parkingSensors\":true,\"cruiseControl\":true,\"ledHeadlights\":true,\"bluetooth\":true,\"appleCarplay\":true,\"androidAuto\":true,\"laneAssist\":true,\"leatherSeats\":true,\"emissions\":{\"combined\":{\"co2\":129.0,\"co2Class\":\"B\"}},\"consumptions\":{\"fuel\":{\"city\":5.8,\"suburban\":4.5,\"rural\":4.1,\"highway\":4.3,\"combined\":4.9}},\"creationDate\":\"2025-12-01T10:30:00+01:00\",\"modificationDate\":\"2025-12-15T14:22:00+01:00\"}"
+            }
+          ]
+        },
+        {
+          "name": "Get Ad — Tesla Model 3",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/100002"
+          },
+          "response": [
+            {
+              "name": "Tesla ad",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"mobileAdId\":\"100002\",\"mobileSellerId\":\"12345\",\"vehicleClass\":\"Car\",\"category\":\"Saloon\",\"make\":\"Tesla\",\"model\":\"Model 3 Long Range\",\"condition\":\"USED\",\"fuel\":\"ELECTRIC\",\"gearbox\":\"AUTOMATIC_GEAR\",\"mileage\":18000,\"power\":324,\"firstRegistration\":\"202306\",\"exteriorColor\":\"WHITE\",\"interiorColor\":\"BLACK\",\"interiorType\":\"LEATHER_CLOTH\",\"driveType\":\"ALL_WHEEL_DRIVE\",\"emissionClass\":\"EURO6E\",\"price\":{\"consumerPriceGross\":\"42500\",\"currency\":\"EUR\",\"type\":\"FIXED\"},\"navigationSystem\":true,\"panoramaRoof\":true,\"seatHeating\":true,\"seatVentilation\":true,\"laneAssist\":true,\"adaptiveCruiseControl\":true,\"emissions\":{\"combined\":{\"co2\":0.0,\"co2Class\":\"A+\"}},\"consumptions\":{\"weightedCombinedPower\":16.1,\"power\":{\"combined\":16.1}},\"batteryWarranty\":{\"mileage\":192000,\"years\":8},\"batteryStateOfHealth\":{\"capacity\":96.5}}"
+            }
+          ]
+        },
+        {
+          "name": "Get Ad — Motorcycle",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/100003"
+          },
+          "response": [
+            {
+              "name": "Motorcycle",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"mobileAdId\":\"100003\",\"mobileSellerId\":\"12345\",\"vehicleClass\":\"Motorbike\",\"category\":\"Motorcycle\",\"make\":\"BMW\",\"model\":\"R 1250 GS Adventure\",\"condition\":\"USED\",\"fuel\":\"PETROL\",\"gearbox\":\"MANUAL_GEAR\",\"mileage\":12000,\"power\":100,\"cubicCapacity\":1254,\"firstRegistration\":\"202105\",\"exteriorColor\":\"BLACK\",\"price\":{\"consumerPriceGross\":\"18900\",\"currency\":\"EUR\",\"type\":\"FIXED\"}}"
+            }
+          ]
+        },
+        {
+          "name": "Create Ad",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" },
+              { "key": "Accept", "value": "application/vnd.de.mobile.api+json" },
+              { "key": "X-Mobile-Insertion-Request-Id", "value": "{{$guid}}", "disabled": true }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleClass\": \"Car\",\n  \"category\": \"Saloon\",\n  \"make\": \"Audi\",\n  \"model\": \"A4 Avant 40 TDI\",\n  \"condition\": \"USED\",\n  \"fuel\": \"DIESEL\",\n  \"gearbox\": \"AUTOMATIC_GEAR\",\n  \"mileage\": 42000,\n  \"power\": 150,\n  \"cubicCapacity\": 1968,\n  \"firstRegistration\": \"202201\",\n  \"exteriorColor\": \"GREY\",\n  \"interiorColor\": \"BLACK\",\n  \"interiorType\": \"LEATHER\",\n  \"metallic\": true,\n  \"numberOfDoors\": 5,\n  \"driveType\": \"FRONT_WHEEL_DRIVE\",\n  \"emissionClass\": \"EURO6D\",\n  \"price\": \"34900\",\n  \"abs\": true,\n  \"esp\": true,\n  \"navigationSystem\": true,\n  \"heatedSeats\": true,\n  \"parkingSensors\": true,\n  \"cruiseControl\": true,\n  \"ledHeadlights\": true,\n  \"bluetooth\": true,\n  \"appleCarplay\": true,\n  \"description\": \"Audi A4 Avant 40 TDI S-Line\"\n}"
+            },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads"
+          },
+          "response": [
+            {
+              "name": "Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" },
+                { "key": "Location", "value": "{{baseUrl}}/sellers/12345/ads/999999" }
+              ],
+              "body": "{\"mobileAdId\":\"123456\",\"make\":\"Audi\",\"model\":\"A4 Avant 40 TDI\",\"vehicleClass\":\"Car\",\"category\":\"Saloon\",\"condition\":\"USED\",\"fuel\":\"DIESEL\",\"gearbox\":\"AUTOMATIC_GEAR\",\"price\":{\"consumerPriceGross\":\"34900\",\"currency\":\"EUR\",\"type\":\"FIXED\"}}"
+            }
+          ]
+        },
+        {
+          "name": "Update Ad",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" },
+              { "key": "Accept", "value": "application/vnd.de.mobile.api+json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleClass\": \"Car\",\n  \"category\": \"Saloon\",\n  \"make\": \"BMW\",\n  \"model\": \"320d xDrive\",\n  \"condition\": \"USED\",\n  \"fuel\": \"DIESEL\",\n  \"gearbox\": \"AUTOMATIC_GEAR\",\n  \"mileage\": 35000,\n  \"power\": 140,\n  \"cubicCapacity\": 1995,\n  \"firstRegistration\": \"202203\",\n  \"exteriorColor\": \"BLACK\",\n  \"interiorColor\": \"BLACK\",\n  \"interiorType\": \"LEATHER\",\n  \"numberOfDoors\": 4,\n  \"driveType\": \"ALL_WHEEL_DRIVE\",\n  \"price\": \"27500\",\n  \"description\": \"BMW 320d — Preis reduziert!\"\n}"
+            },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}"
+          },
+          "response": [
+            {
+              "name": "Updated",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"mobileAdId\":\"100001\",\"make\":\"BMW\",\"model\":\"320d xDrive\",\"price\":{\"consumerPriceGross\":\"28900\",\"currency\":\"EUR\",\"type\":\"FIXED\"}}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Ad",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}"
+          },
+          "response": [
+            {
+              "name": "Deleted",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Renew Ad",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/vehicle-attribute/renewal-date"
+          },
+          "response": [
+            {
+              "name": "Renewed",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"renewalDate\":\"2026-07-24T12:00:00+02:00\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "item": [
+        {
+          "name": "List Ad Images",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/images"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"images\":[{\"ref\":\"https://i.mobile.de/images/100001/0_800x600.jpg\",\"hash\":\"abc123def456\"},{\"ref\":\"https://i.mobile.de/images/100001/1_800x600.jpg\",\"hash\":\"def456abc789\"},{\"ref\":\"https://i.mobile.de/images/100001/2_800x600.jpg\",\"hash\":\"ghi789jkl012\"}]}"
+            }
+          ]
+        },
+        {
+          "name": "Upload Image (global)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "image/jpeg" }],
+            "body": { "mode": "file", "file": { "src": "" } },
+            "url": "{{baseUrl}}/images"
+          },
+          "response": [
+            {
+              "name": "Uploaded",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"ref\":\"https://i.mobile.de/images/uploaded/tmp-12345.jpg\",\"hash\":\"uploaded-hash-6789\"}"
+            }
+          ]
+        },
+        {
+          "name": "Upload Image (to ad)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "image/jpeg" }],
+            "body": { "mode": "file", "file": { "src": "" } },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/images"
+          },
+          "response": [
+            {
+              "name": "Uploaded",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"ref\":\"https://i.mobile.de/images/uploaded/tmp-54321.jpg\",\"hash\":\"uploaded-hash-4321\"}"
+            }
+          ]
+        },
+        {
+          "name": "Delete All Images",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/images"
+          },
+          "response": [
+            {
+              "name": "Deleted",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auto Panorama",
+      "item": [
+        {
+          "name": "Get Interior Panorama",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/auto-panorama/interior"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"ref\":\"https://i.mobile.de/panorama/interior/pan-12345.jpg\",\"hash\":\"pan-int-6789\",\"status\":\"READY\"}"
+            }
+          ]
+        },
+        {
+          "name": "Upload Interior Panorama",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "image/jpeg" }],
+            "body": { "mode": "file", "file": { "src": "" } },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/auto-panorama/interior-image"
+          },
+          "response": [
+            {
+              "name": "Uploaded",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"ref\":\"https://i.mobile.de/panorama/interior/pan-54321.jpg\",\"hash\":\"pan-int-4321\",\"status\":\"PROCESSING\"}"
+            }
+          ]
+        },
+        {
+          "name": "Get Exterior Panorama",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/auto-panorama/exterior"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"ref\":\"https://i.mobile.de/panorama/exterior/pan-67890.jpg\",\"hash\":\"pan-ext-1234\",\"status\":\"READY\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics",
+      "item": [
+        {
+          "name": "Get Price Rating",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/price-rating"
+          },
+          "response": [
+            {
+              "name": "Good price",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"label\":\"GOOD\",\"labelRanges\":[{\"label\":\"VERY_GOOD\",\"from\":\"0\",\"to\":\"24500\"},{\"label\":\"GOOD\",\"from\":\"24500\",\"to\":\"29000\"},{\"label\":\"FAIR\",\"from\":\"29000\",\"to\":\"33500\"},{\"label\":\"HIGH\",\"from\":\"33500\",\"to\":\"38000\"},{\"label\":\"VERY_HIGH\",\"from\":\"38000\",\"to\":\"999999\"}],\"reasons\":[\"Price is below market average\",\"Good mileage for the age\"]}"
+            }
+          ]
+        },
+        {
+          "name": "Preview Price Rating",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" },
+              { "key": "Accept", "value": "application/vnd.de.mobile.api+json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleClass\": \"Car\",\n  \"category\": \"Saloon\",\n  \"make\": \"BMW\",\n  \"model\": \"320d\",\n  \"fuel\": \"DIESEL\",\n  \"gearbox\": \"AUTOMATIC_GEAR\",\n  \"price\": \"28900\",\n  \"mileage\": 35000,\n  \"firstRegistration\": \"202203\"\n}"
+            },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/price-rating"
+          },
+          "response": [
+            {
+              "name": "Preview",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"label\":\"GOOD\",\"labelRanges\":[{\"label\":\"VERY_GOOD\",\"from\":\"0\",\"to\":\"24500\"},{\"label\":\"GOOD\",\"from\":\"24500\",\"to\":\"29000\"}],\"reasons\":[\"Price is below market average\"]}"
+            }
+          ]
+        },
+        {
+          "name": "Get Ad Statistics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/statistic"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"impressions\":1250,\"parkings\":67,\"emails\":23,\"prints\":12,\"calls\":8}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quality Check",
+      "item": [
+        {
+          "name": "Get Ads Quality Check (list)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/quality-check"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "[{\"mobileAdId\":\"100001\",\"overallScore\":85,\"imageScore\":90,\"descriptionScore\":80,\"dataCompletenessScore\":85,\"recommendations\":[\"Add more interior photos\"],\"status\":\"GOOD\"},{\"mobileAdId\":\"100002\",\"overallScore\":72,\"imageScore\":65,\"descriptionScore\":75,\"dataCompletenessScore\":78,\"recommendations\":[\"Upload at least 5 photos\"],\"status\":\"NEEDS_IMPROVEMENT\"}]"
+            }
+          ]
+        },
+        {
+          "name": "Get Ad Quality Check",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/quality-check"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"mobileAdId\":\"100001\",\"overallScore\":85,\"imageScore\":90,\"descriptionScore\":80,\"dataCompletenessScore\":85,\"recommendations\":[\"Add more interior photos\",\"Include service history in description\"],\"status\":\"GOOD\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leasing",
+      "item": [
+        {
+          "name": "Get Leasing",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/leasing"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"monthlyRate\":349.00,\"downPayment\":5000.00,\"contractDuration\":36,\"annualMileage\":15000,\"totalCost\":17564.00,\"effectiveInterestRate\":4.99,\"leasingProvider\":\"BMW Financial Services\",\"leasingType\":\"KM_LEASING\",\"rateType\":\"PRIVATE\"}"
+            }
+          ]
+        },
+        {
+          "name": "Update Leasing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" },
+              { "key": "Accept", "value": "application/vnd.de.mobile.api+json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monthlyRate\": 299.00,\n  \"downPayment\": 3000.00,\n  \"contractDuration\": 48,\n  \"annualMileage\": 10000,\n  \"totalCost\": 17352.00,\n  \"effectiveInterestRate\": 3.99,\n  \"leasingProvider\": \"BMW Financial Services\",\n  \"leasingType\": \"KM_LEASING\",\n  \"rateType\": \"PRIVATE\"\n}"
+            },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/leasing"
+          },
+          "response": [
+            {
+              "name": "Updated",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"monthlyRate\":349.00,\"downPayment\":5000.00,\"contractDuration\":36,\"annualMileage\":15000,\"totalCost\":17564.00,\"effectiveInterestRate\":4.99,\"leasingProvider\":\"BMW Financial Services\",\"leasingType\":\"KM_LEASING\",\"rateType\":\"PRIVATE\"}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Leasing",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/leasing"
+          },
+          "response": [
+            {
+              "name": "Deleted",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Direct Offer",
+      "item": [
+        {
+          "name": "Get Direct Offer",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/direct-offer"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"offerPrice\":26500.00,\"originalPrice\":28900.00,\"validUntil\":\"2026-08-31T23:59:59+02:00\",\"description\":\"Sonderangebot für Schnellentschlossene\",\"active\":true}"
+            }
+          ]
+        },
+        {
+          "name": "Create Direct Offer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" },
+              { "key": "Accept", "value": "application/vnd.de.mobile.api+json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offerPrice\": 25000.00,\n  \"originalPrice\": 28900.00,\n  \"validUntil\": \"2026-09-30T23:59:59+02:00\",\n  \"description\": \"Herbst-Sonderaktion\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/ads/{{adId}}/direct-offer"
+          },
+          "response": [
+            {
+              "name": "Updated",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"offerPrice\":26500.00,\"originalPrice\":28900.00,\"validUntil\":\"2026-08-31T23:59:59+02:00\",\"active\":true}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "item": [
+        {
+          "name": "List Contacts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/individual-contacts"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "[{\"individualContactId\":\"contact-001\",\"salutation\":\"MALE\",\"firstName\":\"Peter\",\"lastName\":\"Weber\",\"email\":\"peter.weber@example.com\",\"phone\":\"+49 30 99998888\"},{\"individualContactId\":\"contact-002\",\"salutation\":\"FEMALE\",\"firstName\":\"Maria\",\"lastName\":\"Fischer\",\"email\":\"maria.fischer@example.com\"}]"
+            }
+          ]
+        },
+        {
+          "name": "Create Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" },
+              { "key": "Accept", "value": "application/vnd.de.mobile.api+json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salutation\": \"MALE\",\n  \"firstName\": \"Klaus\",\n  \"lastName\": \"Hoffmann\",\n  \"email\": \"klaus.hoffmann@example.com\",\n  \"phone\": \"+49 30 55556666\"\n}"
+            },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/individual-contacts"
+          },
+          "response": [
+            {
+              "name": "Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"individualContactId\":\"contact-003\",\"salutation\":\"MALE\",\"firstName\":\"Klaus\",\"lastName\":\"Hoffmann\",\"email\":\"klaus.hoffmann@example.com\",\"phone\":\"+49 30 55556666\"}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Contact",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/individual-contacts/contact-001"
+          },
+          "response": [
+            {
+              "name": "Deleted",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Locations",
+      "item": [
+        {
+          "name": "Get Multi-Locations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/multi-locations"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "[{\"id\":\"loc-001\",\"name\":\"Autohaus Müller — Berlin\",\"location\":{\"street\":\"Berliner Allee\",\"houseNumber\":\"100\",\"zip\":\"10115\",\"city\":\"Berlin\",\"country\":\"DE\"},\"deliveryOption\":{\"radius\":200,\"period\":7,\"fee\":299.00}},{\"id\":\"loc-002\",\"name\":\"Autohaus Müller — Hamburg\",\"location\":{\"street\":\"Reeperbahn\",\"houseNumber\":\"15\",\"zip\":\"20359\",\"city\":\"Hamburg\",\"country\":\"DE\"}}]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ratings",
+      "item": [
+        {
+          "name": "Get Rating Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/rating/overview"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"averageRating\":4.3,\"totalRatings\":127,\"recommendationRate\":92.5,\"ratingDistribution\":{\"five\":68,\"four\":35,\"three\":14,\"two\":6,\"one\":4}}"
+            }
+          ]
+        },
+        {
+          "name": "Get Ratings List",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/rating/ratings"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "[{\"ratingId\":\"rat-001\",\"rating\":5,\"title\":\"Sehr zufrieden!\",\"comment\":\"Sehr professioneller Händler.\",\"author\":\"Max M.\",\"date\":\"2026-07-10T14:30:00+02:00\",\"adId\":\"100001\",\"reply\":{\"comment\":\"Vielen Dank!\",\"date\":\"2026-07-11T09:00:00+02:00\"}},{\"ratingId\":\"rat-002\",\"rating\":4,\"title\":\"Guter Service\",\"author\":\"Sandra K.\",\"date\":\"2026-07-05T11:00:00+02:00\",\"adId\":\"100002\"}]"
+            }
+          ]
+        },
+        {
+          "name": "Reply to Rating",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Vielen Dank für Ihr positives Feedback!\"\n}"
+            },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/rating/ratings/rat-001/comment"
+          },
+          "response": [
+            {
+              "name": "Saved",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get Rating Invites",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/rating/invites"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "[{\"adId\":\"100001\",\"email\":\"buyer@example.com\",\"sentDate\":\"2026-07-20T10:00:00+02:00\",\"status\":\"PENDING\"}]"
+            }
+          ]
+        },
+        {
+          "name": "Send Rating Invite",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newbuyer@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/rating/invites/{{adId}}"
+          },
+          "response": [
+            {
+              "name": "Sent",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "item": [
+        {
+          "name": "Get Self-Upload Account",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.de.mobile.api+json" }],
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/self-upload-account"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"username\":\"mueller-upload\",\"active\":true,\"createdDate\":\"2024-03-15T10:00:00+01:00\"}"
+            }
+          ]
+        },
+        {
+          "name": "Upload Battery Certificate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/pdf" }],
+            "body": { "mode": "file", "file": { "src": "" } },
+            "url": "{{baseUrl}}/sellers/{{sellerId}}/battery-health-certificate"
+          },
+          "response": [
+            {
+              "name": "Uploaded",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/vnd.de.mobile.api+json" }],
+              "body": "{\"documentUrl\":\"https://i.mobile.de/battery-cert/cert-abc123.pdf\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
